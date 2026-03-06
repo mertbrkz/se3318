@@ -1,149 +1,74 @@
-# MCP GitHub Integration
+# Java Todo + GitHub Utilities
 
-Model Context Protocol (MCP) servers for GitHub integration, sequential thinking, and git operations.
+This repository is now Java-based end-to-end.
 
-## Features
+## What Is Included
 
-✅ **GitHub MCP** - Create issues, access repositories, manage GitHub resources
-✅ **Sequential Thinking MCP** - Break down complex tasks into sequential steps  
-✅ **GitMCP** - Perform git operations
+- Java Servlet TODO application (`src/main/java/com/example/todo`)
+- Java GitHub utility tools (`src/main/java/com/example/mcp`)
+- Maven build (`pom.xml`)
+- MCP runtime config (`cline_mcp_config.json`)
 
 ## Requirements
 
-- Node.js 16+ and npm
-- GitHub Personal Access Token (for GitHub MCP)
+- Java 11+
+- Maven 3.8+
+- GitHub Personal Access Token (for GitHub API utilities)
 
-## Setup
+## Environment
 
-### 1. Install Dependencies
-
-```bash
-npm install
-```
-
-### 2. Configure GitHub Token
-
-Add your GitHub Personal Access Token to `.env` file:
+Create a `.env` file in project root:
 
 ```env
-GITHUB_PERSONAL_ACCESS_TOKEN=your_github_pat_here
+GITHUB_PERSONAL_ACCESS_TOKEN=your_github_token_here
+MCP_GITHUB_ENABLED=true
+MCP_SEQUENTIAL_THINKING_ENABLED=true
+MCP_GITMCP_ENABLED=true
 ```
 
-**How to create a GitHub PAT:**
-1. Go to [GitHub Settings → Tokens](https://github.com/settings/tokens)
-2. Click "Generate new token"
-3. Select scopes: `repo`, `gist`, `user`
-4. Copy the token and paste it in `.env`
-
-### 3. Build the Project
+## Build
 
 ```bash
-npm run build
+mvn clean package
 ```
 
-### 4. Run
+## Run Web App (Jetty)
 
 ```bash
-npm run dev
+mvn jetty:run
 ```
 
-or 
+Then open `http://localhost:8080`.
+
+## Run GitHub Utility Classes
+
+Examples:
 
 ```bash
-npm start
+mvn -q -DskipTests exec:java -Dexec.mainClass="com.example.mcp.CheckTokenApp"
+mvn -q -DskipTests exec:java -Dexec.mainClass="com.example.mcp.CreateIssueApp"
+mvn -q -DskipTests exec:java -Dexec.mainClass="com.example.mcp.CreateIssueGraphQLApp"
+mvn -q -DskipTests exec:java -Dexec.mainClass="com.example.mcp.CloseIssueApp" -Dexec.args="5"
+mvn -q -DskipTests exec:java -Dexec.mainClass="com.example.mcp.McpManagerApp"
 ```
-
-## MCP Configuration
-
-The MCP servers are configured in `cline_mcp_config.json`:
-
-```json
-{
-  "servers": {
-    "github": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_PERSONAL_ACCESS_TOKEN}"
-      }
-    },
-    "sequential-thinking": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
-    },
-    "gitmcp": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://gitmcp.io/docs"]
-    }
-  }
-}
-```
-
-## Usage
-
-### Creating GitHub Issues Programmatically
-
-Once the GitHub token is configured, you can use the GitHub MCP server to:
-- Create issues in repositories
-- Check repository information
-- Manage pull requests
-- Access repository contents
-
-### Environment Variables
-
-- `GITHUB_PERSONAL_ACCESS_TOKEN` - GitHub Personal Access Token (required for GitHub operations)
-- `MCP_GITHUB_ENABLED` - Enable/disable GitHub MCP (default: true)
-- `MCP_SEQUENTIAL_THINKING_ENABLED` - Enable/disable sequential thinking (default: true)
-- `MCP_GITMCP_ENABLED` - Enable/disable GitMCP (default: true)
 
 ## Project Structure
 
-```
+```text
 .
-├── src/
-│   └── index.ts           # Main MCP manager
-├── dist/                  # Compiled JavaScript output
-├── cline_mcp_config.json  # MCP configuration
-├── .env                   # Environment variables (add your token here)
-├── .env.example           # Example environment variables
-├── package.json           # Project dependencies
-├── tsconfig.json          # TypeScript configuration
-└── README.md              # This file
-```
-
-## Troubleshooting
-
-### GitHub token not recognized
-- Make sure `.env` file exists in the project root
-- Verify the token is valid: `GITHUB_PERSONAL_ACCESS_TOKEN=your_token`
-- Check that required scopes are enabled on the token
-
-### Module not found errors
-```bash
-npm install
-npm run build
-```
-
-### Permission denied on macOS/Linux
-```bash
-chmod +x node_modules/.bin/*
+|-- src/main/java/com/example/todo    # Servlet TODO app
+|-- src/main/java/com/example/mcp     # Java GitHub utility tools
+|-- src/main/webapp                   # Web resources
+|-- pom.xml                           # Maven config
+|-- cline_mcp_config.json             # MCP server config
+|-- .env.example                      # Environment template
+`-- README.md
 ```
 
 ## Security Note
 
-⚠️ **Never commit `.env` file to version control!**
-- The `.env` file is already in `.gitignore`
-- Use `.env.example` as a template
-- Each developer should create their own `.env` file
-
-## Resources
-
-- [MCP GitHub Server](https://github.com/modelcontextprotocol/servers/tree/main/src/github)
-- [GitHub Personal Access Tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token)
-- [MCP Documentation](https://modelcontextprotocol.io/)
+- Do not commit `.env`
+- Rotate tokens if exposed
 
 ## License
 
